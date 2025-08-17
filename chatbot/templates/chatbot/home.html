@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Chatbot</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: url('https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+background-size: cover;
+
+      background-size: cover;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .chat-container {
+      width: 600px;
+      height: 80vh;
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      overflow: hidden;
+      backdrop-filter: blur(15px);
+      background: rgba(255, 255, 255, 0.15);
+      box-shadow: 0px 8px 30px rgba(0,0,0,0.3);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .chat-header {
+      background: rgba(7, 7, 7, 0.7);
+      color: #fff;
+      padding: 15px;
+      font-size: 20px;
+      font-weight: bold;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    #messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .message {
+      max-width: 75%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      margin: 8px 0;
+      line-height: 1.5;
+      word-wrap: break-word;
+      font-size: 15px;
+    }
+
+    .user {
+      background: #0078ff;
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .bot {
+      background: rgba(255, 255, 255, 0.8);
+      color: #333;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-input {
+      display: flex;
+      padding: 15px;
+      border-top: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+    }
+
+    .chat-input input {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 20px;
+      outline: none;
+      font-size: 15px;
+      background: rgba(255, 255, 255, 0.8);
+      color: #333;
+    }
+
+    .chat-input button {
+      margin-left: 10px;
+      padding: 12px 18px;
+      border: none;
+      background: #0078ff;
+      color: white;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background 0.3s;
+      font-weight: bold;
+    }
+
+    .chat-input button:hover {
+      background: #005ec2;
+    }
+
+    /* Scrollbar Styling */
+    #messages::-webkit-scrollbar {
+      width: 6px;
+    }
+    #messages::-webkit-scrollbar-thumb {
+      background: rgba(0,0,0,0.3);
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">🤖 AI Chatbot</div>
+    <div id="messages" class="messages"></div>
+    <div class="chat-input">
+      <input type="text" id="user_input" placeholder="Type your message...">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    function sendMessage() {
+      var userMessage = $("#user_input").val().trim();
+      if (userMessage === "") return;
+
+      // show user message
+      $("#messages").append("<div class='message user'>" + userMessage + "</div>");
+      $("#user_input").val("");
+
+      // scroll down
+      $("#messages").scrollTop($("#messages")[0].scrollHeight);
+
+      // send to Django
+      $.get("/chat_api/", { message: userMessage }, function(data) {
+        $("#messages").append("<div class='message bot'>" + data.reply + "</div>");
+        $("#messages").scrollTop($("#messages")[0].scrollHeight);
+      });
+    }
+
+    // allow Enter key to send
+    $("#user_input").keypress(function(e) {
+      if (e.which === 13) {
+        sendMessage();
+        return false;
+      }
+    });
+  </script>
+</body>
+</html>
